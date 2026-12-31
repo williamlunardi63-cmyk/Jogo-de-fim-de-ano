@@ -1,0 +1,12 @@
+{
+  "appId": "com.misteriodavirada.app",
+  "appName": "Mistério da Virada",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#070A11",
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

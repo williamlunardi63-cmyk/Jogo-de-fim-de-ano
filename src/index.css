@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-midnight: #070A11;
+  --color-surface: #101622;
+  --color-surface-raised: #172032;
+  --color-crimson: #E11D48;
+  --color-gold: #F59E0B;
+  --color-emerald-safe: #10B981;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #070A11;
+    color: #F4F6FA;
+    font-family: var(--font-sans);
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  input,
+  textarea {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+/* Atmospheric midnight canvas backdrop */
+.app-ambient-bg {
+  background-color: #070A11;
+  background-image:
+    radial-gradient(ellipse 90% 45% at 50% -8%, rgba(245, 158, 11, 0.12), transparent 65%),
+    radial-gradient(ellipse 70% 40% at 85% 95%, rgba(225, 29, 72, 0.08), transparent 65%);
+}
+
+/* Elevated mobile game card surface */
+.game-card {
+  background: linear-gradient(180deg, rgba(20, 28, 43, 0.94) 0%, rgba(13, 18, 29, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 12px 32px -12px rgba(0, 0, 0, 0.6);
+}
+
+/* Hide scrollbars cleanly for mobile horizontal segmented controls */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@keyframes emergency-ring {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(1.34);
+    opacity: 0;
+  }
+}
+
+.animate-emergency-ring {
+  animation: emergency-ring 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes eject-drift {
+  0% {
+    transform: translateX(-180%) rotate(-12deg) scale(0.9);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(0%) rotate(18deg) scale(1);
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(180%) rotate(42deg) scale(0.75);
+    opacity: 0;
+  }
+}
+
+.animate-eject-drift {
+  animation: eject-drift 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes flash-red {
+  0%, 100% {
+    background-color: rgba(225, 29, 72, 0);
+  }
+  30% {
+    background-color: rgba(225, 29, 72, 0.22);
+  }
+}
+
+.animate-flash-red {
+  animation: flash-red 0.65s ease-out 2;
+}
+
+@keyframes stroke-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-stroke-draw {
+  stroke-dasharray: 100;
+  animation: stroke-draw 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-emergency-ring,
+  .animate-eject-drift,
+  .animate-flash-red,
+  .animate-stroke-draw {
+    animation: none;
+  }
+}

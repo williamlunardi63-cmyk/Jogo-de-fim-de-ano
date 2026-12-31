@@ -1,0 +1,6 @@
+{
+  "name": "Mistério da Virada",
+  "description": "Mini-jogos interativos para festa de Ano Novo: jogue Murder Mystery na vida real com missões pela casa, botão de emergência e votação secreta no celular.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
