@@ -41,6 +41,7 @@ import {
 } from '../utils/parkourPhysics';
 import { drawTileCell, drawWindStream, ParkourPlayer } from './ParkourPlayer';
 import { playHintBell, playTapSound, playVictorySound } from '../utils/sound';
+import { DragScrollBar } from './DragScrollBar';
 
 interface ParkourBuilderGameProps {
   playerNames: string[];
@@ -94,8 +95,8 @@ export function ParkourBuilderGame({
   const [buildIndex, setBuildIndex] = useState(0);
   const [timeLeft, setTimeLeft] = useState(60);
   const [cells, setCells] = useState<Array<ParkourCell | null>>(() => createDefaultParkourCells().cells);
-  const [spawnCol, setSpawnCol] = useState(1);
-  const [spawnRow, setSpawnRow] = useState(6);
+  const [spawnCol, setSpawnCol] = useState(() => createDefaultParkourCells().spawnCol);
+  const [spawnRow, setSpawnRow] = useState(() => createDefaultParkourCells().spawnRow);
   const [checkpointCol, setCheckpointCol] = useState<number | null>(null);
   const [checkpointRow, setCheckpointRow] = useState<number | null>(null);
   const [selectedTool, setSelectedTool] = useState<ParkourTool>('solid');
@@ -613,8 +614,8 @@ export function ParkourBuilderGame({
           <span className="min-w-0 truncate">{solvability.reason}</span>
         </div>
 
-        {/* Interactive Canvas Editor */}
-        <div className="overflow-hidden rounded-2xl border-2 border-white/15 bg-[#090D16] shadow-2xl">
+        {/* Interactive Tall Tower Canvas Editor */}
+        <div className="mx-auto w-full max-w-[calc(58dvh*7/9)] overflow-hidden rounded-2xl border-2 border-white/15 bg-[#090D16] shadow-2xl">
           <canvas
             ref={editorCanvasRef}
             width={PK_WIDTH}
@@ -634,12 +635,16 @@ export function ParkourBuilderGame({
             onPointerCancel={() => {
               paintingRef.current = false;
             }}
-            className="block aspect-video w-full touch-none cursor-crosshair"
+            className="block aspect-[7/9] w-full touch-none cursor-crosshair"
           />
         </div>
 
-        {/* Tool Palette */}
-        <div className="grid grid-cols-5 sm:grid-cols-9 gap-1.5">
+        {/* Tool Palette (draggable scroll on small screens) */}
+        <DragScrollBar
+          ariaLabel="Blocos do Parkour"
+          className="rounded-2xl border border-white/10 bg-[#0B101B] p-1.5"
+          innerClassName="flex gap-1.5"
+        >
           {TOOLS.map((tool) => {
             const active = selectedTool === tool.id;
             return (
@@ -650,7 +655,7 @@ export function ParkourBuilderGame({
                   playTapSound(520, soundEnabled);
                   setSelectedTool(tool.id);
                 }}
-                className={`flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl border text-[10px] font-bold transition-colors cursor-pointer ${
+                className={`flex min-h-[48px] min-w-[64px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl border px-2 text-[10px] font-bold transition-colors cursor-pointer ${
                   active
                     ? 'border-white bg-white/15 text-white'
                     : 'border-white/8 bg-[#101622] text-[#94A3B8] hover:text-white'
@@ -670,7 +675,7 @@ export function ParkourBuilderGame({
               </button>
             );
           })}
-        </div>
+        </DragScrollBar>
 
         {/* Secondary Editor Actions */}
         <div className="flex flex-wrap items-center gap-2">

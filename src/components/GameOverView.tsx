@@ -1,6 +1,7 @@
 import { RotateCcw, Trophy, Skull, UserX, Shield } from 'lucide-react';
-import { ROLE_META } from '../data/defaultMissions';
+import { getRoleDisplay } from '../data/defaultMissions';
 import { Player, WinnerInfo } from '../types/game';
+import { CustomRoleEmblem } from './RoleBadge';
 
 interface GameOverViewProps {
   winner: WinnerInfo;
@@ -51,19 +52,27 @@ export function GameOverView({
         <h2 className="text-lg font-bold text-[#F4F6FA]">Revelação das funções</h2>
         <ul className="mt-4 divide-y divide-white/8">
           {players.map((p) => {
-            const meta = ROLE_META[p.role];
+            const meta = getRoleDisplay(p);
             return (
               <li
                 key={p.id}
                 className="flex min-h-[60px] items-center justify-between gap-3 py-2.5"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <img
-                    src={meta.image}
-                    alt={meta.label}
-                    referrerPolicy="no-referrer"
-                    className="h-11 w-11 rounded-xl border border-white/10 object-cover shrink-0"
-                  />
+                  {meta.isCustom || !meta.image ? (
+                    <CustomRoleEmblem
+                      name={meta.label}
+                      color={p.customRoleColor}
+                      size="sm"
+                    />
+                  ) : (
+                    <img
+                      src={meta.image}
+                      alt={meta.label}
+                      referrerPolicy="no-referrer"
+                      className="h-11 w-11 rounded-xl border border-white/10 object-cover shrink-0"
+                    />
+                  )}
                   <div className="min-w-0">
                     <p className="truncate text-base font-semibold text-[#F4F6FA]">
                       {p.name}

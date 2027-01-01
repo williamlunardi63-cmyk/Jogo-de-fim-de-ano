@@ -1,4 +1,4 @@
-import { MissionLocation, Player, Role, WinnerInfo } from '../types/game';
+import { CustomRole, MissionLocation, Player, Role, WinnerInfo } from '../types/game';
 
 function shuffle<T>(items: T[]): T[] {
   const arr = [...items];
@@ -21,25 +21,55 @@ export function getRecommendedImpostors(playerCount: number): number {
   return 3;
 }
 
-export function getRoleDistribution(playerCount: number, impostorCount: number): {
+export function getRoleDistribution(
+  playerCount: number,
+  impostorCount: number,
+  customRoles: CustomRole[] = []
+): {
   impostors: number;
   sheriffs: number;
+  customSlots: Array<{ role: CustomRole; assigned: number }>;
+  totalCustom: number;
   innocents: number;
 } {
   const maxImp = getMaxImpostors(playerCount);
   const impostors = Math.max(1, Math.min(impostorCount, maxImp));
   const sheriffs = 1;
-  const innocents = Math.max(0, playerCount - impostors - sheriffs);
-  return { impostors, sheriffs, innocents };
+  let remaining = Math.max(0, playerCount - impostors - sheriffs);
+
+  const customSlots: Array<{ role: CustomRole; assigned: number }> = [];
+  let totalCustom = 0;
+
+  for (const cr of customRoles) {
+    if (!cr.enabled || !cr.name.trim()) continue;
+    const assigned = Math.min(Math.max(1, cr.count), remaining);
+    if (assigned > 0) {
+      customSlots.push({ role: cr, assigned });
+      remaining -= assigned;
+      totalCustom += assigned;
+    }
+  }
+
+  return { impostors, sheriffs, customSlots, totalCustom, innocents: remaining };
+}
+
+interface RoleSlot {
+  role: Role;
+  customRole?: CustomRole;
 }
 
 export function createMatchPlayers(
   names: string[],
   impostorCount: number,
   missionsPerPlayer: number,
-  locations: MissionLocation[]
+  locations: MissionLocation[],
+  customRoles: CustomRole[] = []
 ): Player[] {
-  const { impostors, sheriffs } = getRoleDistribution(names.length, impostorCount);
+  const { impostors, sheriffs, customSlots } = getRoleDistribution(
+    names.length,
+    impostorCount,
+    customRoles
+  );
   const activePool = locations.filter((l) => l.enabled);
   const fallbackPool =
     activePool.length > 0
@@ -61,12 +91,17 @@ export function createMatchPlayers(
           },
         ];
 
-  const roles: Role[] = [];
-  for (let i = 0; i < impostors; i++) roles.push('impostor');
-  for (let i = 0; i < sheriffs; i++) roles.push('sheriff');
-  while (roles.length < names.length) roles.push('innocent');
+  const slots: RoleSlot[] = [];
+  for (let i = 0; i < impostors; i++) slots.push({ role: 'impostor' });
+  for (let i = 0; i < sheriffs; i++) slots.push({ role: 'sheriff' });
+  for (const item of customSlots) {
+    for (let i = 0; i < item.assigned; i++) {
+      slots.push({ role: 'innocent', customRole: item.role });
+    }
+  }
+  while (slots.length < names.length) slots.push({ role: 'innocent' });
 
-  const shuffledRoles = shuffle(roles);
+  const shuffledSlots = shuffle(slots);
   const targetMissions = Math.max(1, Math.min(missionsPerPlayer, fallbackPool.length));
 
   // Distribute locations fairly across players so everyone gets varied real-life spots
@@ -86,13 +121,25 @@ export function createMatchPlayers(
       }
     }
 
-    const role = shuffledRoles[index];
+    const slot = shuffledSlots[index];
+    const cr = slot.customRole;
+    const receivesMissions = slot.role !== 'impostor' && (cr ? cr.hasMissions : true);
+
     return {
       id: `p-${index}-${Date.now()}`,
       name: name.trim(),
-      role,
+      role: slot.role,
       status: 'alive',
-      missions: role === 'impostor' ? [] : picked,
+      missions: receivesMissions ? picked : [],
+      ...(cr
+        ? {
+            customRoleId: cr.id,
+            customRoleName: cr.name.trim(),
+            customRoleColor: cr.color,
+            customRoleNote: cr.note?.trim() || undefined,
+            customRoleHasMissions: cr.hasMissions,
+          }
+        : {}),
     };
   });
 }

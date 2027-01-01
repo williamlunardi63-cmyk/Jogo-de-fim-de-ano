@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BellRing, Skull, Eye, RotateCcw, Crosshair, X, Check } from 'lucide-react';
-import { ROLE_META } from '../data/defaultMissions';
+import { getRoleDisplay } from '../data/defaultMissions';
 import { Player } from '../types/game';
 import { playRevealSound } from '../utils/sound';
 
@@ -277,27 +277,39 @@ export function ActiveGameView({
               </div>
             ) : (
               <div className="mt-5 space-y-4">
-                <div className={`rounded-2xl border ${ROLE_META[peekPlayer.role].accentBorder} bg-[#070A11] p-4`}>
-                  <p className="text-xs text-[#94A3B8]">{peekPlayer.name}</p>
-                  <p className={`text-2xl font-extrabold ${ROLE_META[peekPlayer.role].accentText}`}>
-                    {ROLE_META[peekPlayer.role].label}
-                  </p>
+                {(() => {
+                  const display = getRoleDisplay(peekPlayer);
+                  return (
+                    <div className={`rounded-2xl border ${display.accentBorder} bg-[#070A11] p-4`}>
+                      <p className="text-xs text-[#94A3B8]">{peekPlayer.name}</p>
+                      <p className={`text-2xl font-extrabold ${display.accentText}`}>
+                        {display.label}
+                      </p>
+                      {peekPlayer.customRoleNote && (
+                        <p className="mt-1 text-xs text-[#CBD5E1]">{peekPlayer.customRoleNote}</p>
+                      )}
 
-                  {peekPlayer.role === 'impostor' ? (
-                    <div className="mt-3 rounded-xl border border-[#E11D48]/35 bg-[#E11D48]/12 p-3 text-sm font-bold text-[#FFE4E6]">
-                      Você não tem missões, você é o impostor.
+                      {peekPlayer.role === 'impostor' ? (
+                        <div className="mt-3 rounded-xl border border-[#E11D48]/35 bg-[#E11D48]/12 p-3 text-sm font-bold text-[#FFE4E6]">
+                          Você não tem missões, você é o impostor.
+                        </div>
+                      ) : peekPlayer.missions.length > 0 ? (
+                        <ul className="mt-3 space-y-2">
+                          {peekPlayer.missions.map((m, idx) => (
+                            <li key={idx} className="text-sm text-[#E2E8F0] leading-snug">
+                              <span className="font-mono text-xs text-[#F59E0B] mr-2">{idx + 1}.</span>
+                              {m}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="mt-3 text-xs text-[#94A3B8]">
+                          Sua função não tem missões nesta partida.
+                        </p>
+                      )}
                     </div>
-                  ) : (
-                    <ul className="mt-3 space-y-2">
-                      {peekPlayer.missions.map((m, idx) => (
-                        <li key={idx} className="text-sm text-[#E2E8F0] leading-snug">
-                          <span className="font-mono text-xs text-[#F59E0B] mr-2">{idx + 1}.</span>
-                          {m}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
+                  );
+                })()}
                 <button
                   type="button"
                   onClick={closeMissionPeek}

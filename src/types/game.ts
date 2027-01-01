@@ -1,5 +1,17 @@
 export type Role = 'impostor' | 'sheriff' | 'innocent';
 
+export type CustomRoleColor = 'sky' | 'violet' | 'pink' | 'cyan' | 'lime' | 'orange';
+
+export interface CustomRole {
+  id: string;
+  name: string;
+  count: number;
+  enabled: boolean;
+  color: CustomRoleColor;
+  note?: string;
+  hasMissions: boolean;
+}
+
 export type PlayerStatus = 'alive' | 'dead' | 'ejected';
 
 export type GameId =
@@ -10,7 +22,13 @@ export type GameId =
   | 'rpg'
   | 'colors'
   | 'whatisit'
-  | 'parkour';
+  | 'parkour'
+  | 'chess'
+  | 'rps'
+  | 'lava'
+  | 'bridge'
+  | 'hideandseek'
+  | 'impostorword';
 
 export type GamePhase =
   | 'SETUP'
@@ -40,6 +58,11 @@ export interface Player {
   role: Role;
   status: PlayerStatus;
   missions: string[];
+  customRoleId?: string;
+  customRoleName?: string;
+  customRoleColor?: CustomRoleColor;
+  customRoleNote?: string;
+  customRoleHasMissions?: boolean;
 }
 
 export interface GameConfig {
@@ -72,6 +95,8 @@ export interface MatchRecord {
     name: string;
     role: Role;
     status: PlayerStatus;
+    customRoleName?: string;
+    customRoleColor?: CustomRoleColor;
   }>;
 }
 
@@ -221,5 +246,86 @@ export interface ParkourRecord {
   timeSec: number;
   deaths: number;
   cleared: boolean;
+  playedAt: string;
+}
+
+// Mini-Game 9: Xadrez (1x1 & 2x2)
+export interface ChessRecord {
+  id: string;
+  mode: '1x1' | '2x2';
+  winners: string[];
+  losers: string[];
+  winnerTeam: 'white' | 'black' | 'draw';
+  reason: string;
+  movesCount: number;
+  brilliantCount: number;
+  playedAt: string;
+}
+
+// Mini-Game 10: Pedra, Papel e Tesoura
+export interface RpsRecord {
+  id: string;
+  player1: string;
+  player2: string;
+  winner: string | 'draw';
+  p1Choice: 'rock' | 'paper' | 'scissors';
+  p2Choice: 'rock' | 'paper' | 'scissors';
+  playedAt: string;
+}
+
+// Mini-Game 12: Ponte Colorida (Desenho Colaborativo)
+export interface BridgeMuralItem {
+  id: string;
+  theme: string;
+  imageDataUrl: string;
+  artists: string[];
+  ratings: Record<string, number>;
+  averageRating: number;
+  createdAt: string;
+}
+
+// Mini-Game 11: Chão de Lava (Global Background Mode)
+export interface LavaGlobalConfig {
+  enabled: boolean;
+  place: 'inside' | 'outside';
+  durationSec: number;
+  showerEnabled: boolean;
+  lastCheckedAt: number;
+}
+
+// Mini-Game 13: Esconde-Esconde
+export interface HideSeekHiderResult {
+  name: string;
+  found: boolean;
+  foundAtSec: number | null;
+  minutesHidden: number;
+  points: number;
+}
+
+export interface HideSeekRecord {
+  id: string;
+  seekerName: string;
+  foundCount: number;
+  totalHiders: number;
+  seekerPoints: number;
+  durationSec: number;
+  hiders: HideSeekHiderResult[];
+  playedAt: string;
+}
+
+// Mini-Game 14: Descubra o Impostor (Palavra Secreta)
+export interface ImpostorWordRecord {
+  id: string;
+  category: string;
+  groupWord: string;
+  impostorWord: string;
+  winner: 'group' | 'impostor';
+  impostors: string[];
+  players: Array<{
+    name: string;
+    isImpostor: boolean;
+    eliminated: boolean;
+  }>;
+  roundsPlayed: number;
   playedAt: string;
 }

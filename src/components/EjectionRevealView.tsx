@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { ROLE_META } from '../data/defaultMissions';
+import { getRoleDisplay } from '../data/defaultMissions';
 import { EjectionResult } from '../types/game';
+import { CustomRoleEmblem } from './RoleBadge';
 
 interface EjectionRevealViewProps {
   result: EjectionResult;
@@ -31,6 +32,7 @@ export function EjectionRevealView({
 
   const ejectedPlayer = result.player;
   const isImpostor = ejectedPlayer?.role === 'impostor';
+  const ejectedDisplay = ejectedPlayer ? getRoleDisplay(ejectedPlayer) : null;
 
   return (
     <div className="relative mx-auto flex min-h-[calc(100dvh-9rem)] w-full max-w-xl flex-col items-center justify-center overflow-hidden rounded-3xl border border-white/10 bg-[#060910] px-6 py-12 text-center">
@@ -52,14 +54,24 @@ export function EjectionRevealView({
       </div>
 
       {/* Drifting emblem animation on ejection */}
-      {result.reason === 'ejected' && ejectedPlayer && (
-        <div className="animate-eject-drift relative z-10 mb-8 h-24 w-24 overflow-hidden rounded-3xl border border-white/15 bg-[#131A27]">
-          <img
-            src={ROLE_META[ejectedPlayer.role].image}
-            alt="Emblema do jogador ejetado"
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-cover"
-          />
+      {result.reason === 'ejected' && ejectedPlayer && ejectedDisplay && (
+        <div className="animate-eject-drift relative z-10 mb-8">
+          {ejectedDisplay.isCustom || !ejectedDisplay.image ? (
+            <CustomRoleEmblem
+              name={ejectedDisplay.label}
+              color={ejectedPlayer.customRoleColor}
+              size="md"
+            />
+          ) : (
+            <div className="h-24 w-24 overflow-hidden rounded-3xl border border-white/15 bg-[#131A27]">
+              <img
+                src={ejectedDisplay.image}
+                alt="Emblema do jogador ejetado"
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover"
+              />
+            </div>
+          )}
         </div>
       )}
 
@@ -99,11 +111,11 @@ export function EjectionRevealView({
               )}
             </h1>
 
-            {revealed && (
+            {revealed && ejectedDisplay && (
               <p className="text-sm text-[#CBD5E1]">
                 Função real:{' '}
-                <strong className={ROLE_META[ejectedPlayer.role].accentText}>
-                  {ROLE_META[ejectedPlayer.role].label}
+                <strong className={ejectedDisplay.accentText}>
+                  {ejectedDisplay.label}
                 </strong>
                 {' · '}
                 {result.remainingImpostors === 0

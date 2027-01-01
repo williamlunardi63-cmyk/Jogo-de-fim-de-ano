@@ -727,11 +727,11 @@ export function ParkourPlayer({
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-3 pb-4">
-      {/* Handheld Game Boy Console Shell */}
-      <div className="rounded-[32px] border border-white/15 bg-gradient-to-b from-[#252E42] via-[#171E2E] to-[#0D121D] p-3.5 sm:p-5 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.9)]">
+    <div className="mx-auto flex w-full max-w-lg flex-col pb-2">
+      {/* Tall Handheld Game Boy Console Shell */}
+      <div className="rounded-[30px] border border-white/15 bg-gradient-to-b from-[#252E42] via-[#171E2E] to-[#0D121D] p-3 sm:p-4 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.92)]">
         {/* Console Screen Header */}
-        <div className="mb-2.5 flex items-center justify-between px-1 text-xs">
+        <div className="mb-2 flex items-center justify-between px-1 text-xs">
           <div className="min-w-0">
             <p className="truncate font-extrabold text-[#F4F6FA]">{title}</p>
             {subtitle && <p className="truncate text-[11px] text-[#94A3B8]">{subtitle}</p>}
@@ -748,13 +748,13 @@ export function ParkourPlayer({
           </div>
         </div>
 
-        {/* Recessed Pixel-Crisp Game Screen */}
-        <div className="relative overflow-hidden rounded-2xl border-4 border-[#070A11] bg-[#070A11] shadow-inner">
+        {/* Recessed Tall Tower Game Screen */}
+        <div className="relative mx-auto w-full max-w-[calc(62dvh*7/9)] overflow-hidden rounded-2xl border-4 border-[#070A11] bg-[#070A11] shadow-inner">
           <canvas
             ref={canvasRef}
             width={PK_WIDTH}
             height={PK_HEIGHT}
-            className="block aspect-video w-full"
+            className="block aspect-[7/9] w-full"
           />
           {won && (
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/55 text-center backdrop-blur-[2px]">
@@ -767,9 +767,9 @@ export function ParkourPlayer({
           )}
         </div>
 
-        {/* Game Boy Controls: Left/Right Analog Pad + Single Big "A" Jump Button */}
-        <div className="mt-4 flex items-center justify-between gap-4 px-1 sm:px-3">
-          {/* Smooth Left / Right Pad */}
+        {/* Big Tactile Game Boy Controls */}
+        <div className="mt-3.5 flex items-center justify-between gap-4 px-1 sm:px-2">
+          {/* Wide Left / Right Pad */}
           <div
             ref={dpadRef}
             onPointerDown={(e) => {
@@ -784,32 +784,32 @@ export function ParkourPlayer({
             onPointerUp={stopDpad}
             onPointerCancel={stopDpad}
             onLostPointerCapture={stopDpad}
-            className="grid h-[78px] w-[166px] grid-cols-2 gap-1.5 rounded-2xl border border-white/10 bg-[#0A0F1A] p-1.5 touch-none select-none shadow-inner"
+            className="grid h-[86px] flex-1 max-w-[216px] grid-cols-2 gap-1.5 rounded-2xl border border-white/10 bg-[#0A0F1A] p-1.5 touch-none select-none shadow-inner"
           >
             <div
               className={`flex items-center justify-center rounded-xl transition-colors ${
                 uiLeft ? 'bg-[#38BDF8] text-[#070A11]' : 'bg-[#172032] text-[#CBD5E1]'
               }`}
             >
-              <ChevronLeft className="h-8 w-8 stroke-[2.6]" />
+              <ChevronLeft className="h-9 w-9 stroke-[2.8]" />
             </div>
             <div
               className={`flex items-center justify-center rounded-xl transition-colors ${
                 uiRight ? 'bg-[#38BDF8] text-[#070A11]' : 'bg-[#172032] text-[#CBD5E1]'
               }`}
             >
-              <ChevronRight className="h-8 w-8 stroke-[2.6]" />
+              <ChevronRight className="h-9 w-9 stroke-[2.8]" />
             </div>
           </div>
 
-          {/* Single Big "A" Jump Button */}
+          {/* Big "A" Jump Button */}
           <button
             type="button"
             onPointerDown={(e) => {
               e.preventDefault();
               triggerJump();
             }}
-            className={`flex h-[82px] w-[82px] shrink-0 items-center justify-center rounded-full border-4 text-3xl font-black tracking-tight touch-none select-none transition-transform cursor-pointer ${
+            className={`flex h-[88px] w-[88px] shrink-0 items-center justify-center rounded-full border-4 text-4xl font-black tracking-tight touch-none select-none transition-transform cursor-pointer ${
               uiJump
                 ? 'scale-92 border-[#FDA4AF] bg-[#E11D48] text-white shadow-[0_0_24px_rgba(225,29,72,0.85)]'
                 : 'border-[#9F1239] bg-gradient-to-b from-[#FB7185] to-[#E11D48] text-white shadow-[0_8px_22px_rgba(225,29,72,0.5),inset_0_3px_6px_rgba(255,255,255,0.35)]'
@@ -820,14 +820,14 @@ export function ParkourPlayer({
           </button>
         </div>
 
-        <div className="mt-3 flex items-center justify-between px-1">
+        <div className="mt-2.5 flex items-center justify-between px-1">
           <span className="text-[11px] font-medium text-[#64748B]">
-            Mova nos lados · A para pular
+            Arraste nos lados · A para pular
           </span>
           <button
             type="button"
             onClick={onGiveUp}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-[#94A3B8] hover:text-[#FB7185] cursor-pointer"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-[#94A3B8] hover:text-[#FB7185] cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>{giveUpLabel}</span>

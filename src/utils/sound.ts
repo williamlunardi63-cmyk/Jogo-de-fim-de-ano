@@ -617,3 +617,210 @@ export function playPointChime(enabled = true): void {
   });
 }
 
+/**
+ * Unmistakable deep eruption + siren alarm when "Chão de Lava" begins!
+ */
+export function playLavaAlarm(enabled = true): void {
+  triggerVibration([240, 80, 240, 80, 360]);
+  if (!enabled) return;
+  const engine = getAudioEngine();
+  if (!engine) return;
+  const { ctx, out, reverb } = engine;
+  const now = ctx.currentTime;
+
+  // Deep volcanic rumble sweep
+  const sub = ctx.createOscillator();
+  const subGain = ctx.createGain();
+  sub.type = 'sawtooth';
+  sub.frequency.setValueAtTime(52, now);
+  sub.frequency.exponentialRampToValueAtTime(115, now + 0.55);
+  sub.frequency.exponentialRampToValueAtTime(42, now + 1.45);
+  const subFilter = ctx.createBiquadFilter();
+  subFilter.type = 'lowpass';
+  subFilter.frequency.setValueAtTime(240, now);
+  subGain.gain.setValueAtTime(0.001, now);
+  subGain.gain.linearRampToValueAtTime(0.45, now + 0.08);
+  subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+  sub.connect(subFilter);
+  subFilter.connect(subGain);
+  subGain.connect(out);
+  sub.start(now);
+  sub.stop(now + 1.55);
+
+  // Three urgent high alert blasts so EVERYONE in the house hears it
+  [0, 0.34, 0.68].forEach((offset) => {
+    const t = now + offset;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(587.33, t);
+    osc.frequency.exponentialRampToValueAtTime(987.77, t + 0.2);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.36, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.29);
+    osc.connect(g);
+    g.connect(out);
+    g.connect(reverb);
+    osc.start(t);
+    osc.stop(t + 0.32);
+  });
+}
+
+/**
+ * Rapid emergency alert for random "Chuva de Lava" (Shower Lava).
+ */
+export function playLavaShowerAlert(enabled = true): void {
+  triggerVibration([140, 50, 140, 50, 140, 50, 280]);
+  if (!enabled) return;
+  const engine = getAudioEngine();
+  if (!engine) return;
+  const { ctx, out } = engine;
+  const now = ctx.currentTime;
+
+  [0, 0.16, 0.32, 0.48, 0.64].forEach((offset, i) => {
+    const t = now + offset;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(i % 2 === 0 ? 740 : 1046.5, t);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1900, t);
+    g.gain.setValueAtTime(0.3, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    osc.connect(filter);
+    filter.connect(g);
+    g.connect(out);
+    osc.start(t);
+    osc.stop(t + 0.15);
+  });
+}
+
+/**
+ * Clear relief chime when the lava cools down.
+ */
+export function playLavaEnd(enabled = true): void {
+  triggerVibration([120, 60, 180]);
+  if (!enabled) return;
+  const engine = getAudioEngine();
+  if (!engine) return;
+  const { ctx, out, reverb } = engine;
+  const now = ctx.currentTime;
+
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+    const t = now + i * 0.09;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.28, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+    osc.connect(g);
+    g.connect(out);
+    g.connect(reverb);
+    osc.start(t);
+    osc.stop(t + 0.6);
+  });
+}
+
+/**
+ * Punchy impact sound for Rock-Paper-Scissors clash.
+ */
+export function playRpsClash(enabled = true): void {
+  triggerVibration([50, 30, 80]);
+  if (!enabled) return;
+  const engine = getAudioEngine();
+  if (!engine) return;
+  const { ctx, out, reverb } = engine;
+  const now = ctx.currentTime;
+
+  const kick = ctx.createOscillator();
+  const kg = ctx.createGain();
+  kick.type = 'sine';
+  kick.frequency.setValueAtTime(190, now);
+  kick.frequency.exponentialRampToValueAtTime(48, now + 0.18);
+  kg.gain.setValueAtTime(0.45, now);
+  kg.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+  kick.connect(kg);
+  kg.connect(out);
+  kick.start(now);
+  kick.stop(now + 0.24);
+
+  const chime = ctx.createOscillator();
+  const cg = ctx.createGain();
+  chime.type = 'triangle';
+  chime.frequency.setValueAtTime(659.25, now + 0.04);
+  cg.gain.setValueAtTime(0.001, now + 0.04);
+  cg.gain.linearRampToValueAtTime(0.2, now + 0.055);
+  cg.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+  chime.connect(cg);
+  cg.connect(out);
+  cg.connect(reverb);
+  chime.start(now + 0.04);
+  chime.stop(now + 0.36);
+}
+
+/**
+ * Crisp wood-piece click + optional rating chime for Chess moves.
+ */
+export function playChessMoveSound(
+  rating: 'brilliant' | 'great' | 'good' | 'inaccuracy' | 'mistake' | 'blunder',
+  enabled = true
+): void {
+  triggerVibration(rating === 'brilliant' ? [40, 30, 80] : rating === 'blunder' ? [120, 40, 120] : 18);
+  if (!enabled) return;
+  const engine = getAudioEngine();
+  if (!engine) return;
+  const { ctx, out, reverb } = engine;
+  const now = ctx.currentTime;
+
+  // Classic wooden click
+  const click = ctx.createOscillator();
+  const cg = ctx.createGain();
+  click.type = 'triangle';
+  click.frequency.setValueAtTime(340, now);
+  click.frequency.exponentialRampToValueAtTime(140, now + 0.055);
+  cg.gain.setValueAtTime(0.26, now);
+  cg.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+  click.connect(cg);
+  cg.connect(out);
+  click.start(now);
+  click.stop(now + 0.08);
+
+  if (rating === 'brilliant') {
+    [523.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      const t = now + 0.04 + i * 0.055;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.2, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+      o.connect(g);
+      g.connect(out);
+      g.connect(reverb);
+      o.start(t);
+      o.stop(t + 0.5);
+    });
+  } else if (rating === 'blunder' || rating === 'mistake') {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sawtooth';
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(480, now + 0.05);
+    o.frequency.setValueAtTime(rating === 'blunder' ? 165 : 220, now + 0.05);
+    o.frequency.exponentialRampToValueAtTime(rating === 'blunder' ? 115 : 175, now + 0.25);
+    g.gain.setValueAtTime(0.18, now + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+    o.connect(filter);
+    filter.connect(g);
+    g.connect(out);
+    o.start(now + 0.05);
+    o.stop(now + 0.3);
+  }
+}
+
+

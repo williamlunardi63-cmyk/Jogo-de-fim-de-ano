@@ -1,8 +1,8 @@
 import { ParkourCell, ParkourDir, ParkourMapData } from '../types/game';
 
-export const PK_COLS = 16;
-export const PK_ROWS = 9;
-export const PK_TILE = 32; // logical canvas px -> 512 x 288
+export const PK_COLS = 14;
+export const PK_ROWS = 18;
+export const PK_TILE = 32; // logical canvas px -> 448 x 576 (tall 7:9 tower)
 export const PK_WIDTH = PK_COLS * PK_TILE;
 export const PK_HEIGHT = PK_ROWS * PK_TILE;
 
@@ -190,11 +190,11 @@ export function createDefaultParkourCells(): {
 } {
   const cells: Array<ParkourCell | null> = Array(PK_COLS * PK_ROWS).fill(null);
   const spawnCol = 1;
-  const spawnRow = 6;
-  // Starter safe platform under spawn so the creator immediately sees where the player begins
-  cells[cellIdx(0, 7)] = { type: 'solid', dir: 0 };
-  cells[cellIdx(1, 7)] = { type: 'solid', dir: 0 };
-  cells[cellIdx(2, 7)] = { type: 'solid', dir: 0 };
+  const spawnRow = PK_ROWS - 3; // near bottom of the tall tower (row 15)
+  // Starter safe platform under spawn so the creator immediately sees where the climb begins
+  cells[cellIdx(0, PK_ROWS - 2)] = { type: 'solid', dir: 0 };
+  cells[cellIdx(1, PK_ROWS - 2)] = { type: 'solid', dir: 0 };
+  cells[cellIdx(2, PK_ROWS - 2)] = { type: 'solid', dir: 0 };
   return { cells, spawnCol, spawnRow };
 }
 

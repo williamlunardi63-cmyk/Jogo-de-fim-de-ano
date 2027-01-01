@@ -1,6 +1,74 @@
-import { MissionLocation, Role } from '../types/game';
+import { CustomRoleColor, MissionLocation, Player, Role } from '../types/game';
 
 export const HERO_IMAGE = '/src/assets/images/hero_mystery_virada_1798695254032.jpg';
+
+export const CUSTOM_ROLE_COLORS: Record<
+  CustomRoleColor,
+  {
+    label: string;
+    swatch: string;
+    accentText: string;
+    accentBorder: string;
+    accentBg: string;
+    radialHex: string;
+    iconBg: string;
+  }
+> = {
+  sky: {
+    label: 'Azul céu',
+    swatch: 'bg-[#38BDF8]',
+    accentText: 'text-[#7DD3FC]',
+    accentBorder: 'border-[#38BDF8]/55',
+    accentBg: 'bg-[#38BDF8]/12',
+    radialHex: '#38BDF8',
+    iconBg: 'from-[#38BDF8]/30 to-[#0284C7]/20 text-[#BAE6FD]',
+  },
+  violet: {
+    label: 'Roxo',
+    swatch: 'bg-[#A78BFA]',
+    accentText: 'text-[#C4B5FD]',
+    accentBorder: 'border-[#8B5CF6]/55',
+    accentBg: 'bg-[#8B5CF6]/12',
+    radialHex: '#8B5CF6',
+    iconBg: 'from-[#A78BFA]/30 to-[#6D28D9]/20 text-[#DDD6FE]',
+  },
+  pink: {
+    label: 'Rosa',
+    swatch: 'bg-[#F472B6]',
+    accentText: 'text-[#F9A8D4]',
+    accentBorder: 'border-[#EC4899]/55',
+    accentBg: 'bg-[#EC4899]/12',
+    radialHex: '#EC4899',
+    iconBg: 'from-[#F472B6]/30 to-[#BE185D]/20 text-[#FCE7F3]',
+  },
+  cyan: {
+    label: 'Ciano',
+    swatch: 'bg-[#22D3EE]',
+    accentText: 'text-[#67E8F9]',
+    accentBorder: 'border-[#06B6D4]/55',
+    accentBg: 'bg-[#06B6D4]/12',
+    radialHex: '#06B6D4',
+    iconBg: 'from-[#22D3EE]/30 to-[#0E7490]/20 text-[#CFFAFE]',
+  },
+  lime: {
+    label: 'Verde lima',
+    swatch: 'bg-[#A3E635]',
+    accentText: 'text-[#BEF264]',
+    accentBorder: 'border-[#84CC16]/55',
+    accentBg: 'bg-[#84CC16]/12',
+    radialHex: '#84CC16',
+    iconBg: 'from-[#A3E635]/30 to-[#4D7C0F]/20 text-[#ECFCCB]',
+  },
+  orange: {
+    label: 'Laranja',
+    swatch: 'bg-[#FB923C]',
+    accentText: 'text-[#FDBA74]',
+    accentBorder: 'border-[#F97316]/55',
+    accentBg: 'bg-[#F97316]/12',
+    radialHex: '#F97316',
+    iconBg: 'from-[#FB923C]/30 to-[#C2410C]/20 text-[#FFEDD5]',
+  },
+};
 
 export const ROLE_META: Record<
   Role,
@@ -49,6 +117,37 @@ export const ROLE_META: Record<
     missionHeading: 'Suas missões na casa',
   },
 };
+
+export function getRoleDisplay(
+  entry: Pick<Player, 'role' | 'customRoleName' | 'customRoleColor' | 'customRoleNote'>
+) {
+  if (entry.customRoleName) {
+    const palette = CUSTOM_ROLE_COLORS[entry.customRoleColor ?? 'sky'];
+    return {
+      isCustom: true,
+      label: entry.customRoleName,
+      shortObjective: entry.customRoleNote?.trim() || `Função personalizada: ${entry.customRoleName}.`,
+      detailedObjective:
+        entry.customRoleNote?.trim() ||
+        `Você é ${entry.customRoleName}! Siga a regra que o grupo combinou para essa função.`,
+      accentText: palette.accentText,
+      accentBorder: palette.accentBorder,
+      accentBg: palette.accentBg,
+      radialHex: palette.radialHex,
+      iconBg: palette.iconBg,
+      image: null as string | null,
+      missionHeading: 'Suas missões na casa',
+    };
+  }
+  const base = ROLE_META[entry.role];
+  return {
+    isCustom: false,
+    ...base,
+    radialHex:
+      entry.role === 'impostor' ? '#E11D48' : entry.role === 'sheriff' ? '#F59E0B' : '#10B981',
+    iconBg: '',
+  };
+}
 
 export const DEFAULT_MISSIONS: MissionLocation[] = [
   {

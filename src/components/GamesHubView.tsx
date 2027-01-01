@@ -10,6 +10,12 @@ import {
   Palette,
   HelpCircle,
   Hammer,
+  Crown,
+  Scissors,
+  Flame,
+  Brush,
+  EyeOff,
+  ShieldAlert,
 } from 'lucide-react';
 import { HERO_IMAGE } from '../data/defaultMissions';
 import { GameId } from '../types/game';
@@ -23,6 +29,11 @@ interface GamesHubViewProps {
   colorsTopWinner: string | null;
   whatIsItTopGuesser: string | null;
   parkourBestTime: number | null;
+  chessLastWinner: string | null;
+  rpsLastWinner: string | null;
+  bridgeMuralCount: number;
+  hideSeekCount: number;
+  impostorWordCount: number;
   onSelectGame: (game: GameId) => void;
 }
 
@@ -41,13 +52,45 @@ export function GamesHubView({
   colorsTopWinner,
   whatIsItTopGuesser,
   parkourBestTime,
+  chessLastWinner,
+  rpsLastWinner,
+  bridgeMuralCount,
+  hideSeekCount,
+  impostorWordCount,
   onSelectGame,
 }: GamesHubViewProps) {
   const secondaryGames = [
     {
+      id: 'hideandseek' as const,
+      title: 'Esconde-Esconde',
+      subtitle: 'Procurador ganha +10 pts por achado; escondidos ganham +2 pts por minuto!',
+      meta: hideSeekCount > 0 ? `${hideSeekCount} ${hideSeekCount === 1 ? 'rodada' : 'rodadas'}` : '2+ jogadores',
+      accent: 'from-[#10B981]/24 to-[#064E3B]/14 text-[#34D399] border-[#10B981]/30',
+      wide: false,
+      Icon: EyeOff,
+    },
+    {
+      id: 'impostorword' as const,
+      title: 'Descubra o Impostor',
+      subtitle: 'Mesma palavra para o grupo e outra parecida para o impostor — sem aviso!',
+      meta: impostorWordCount > 0 ? `${impostorWordCount} ${impostorWordCount === 1 ? 'partida' : 'partidas'}` : '3+ jogadores',
+      accent: 'from-[#A855F7]/24 to-[#581C87]/14 text-[#C084FC] border-[#A855F7]/30',
+      wide: false,
+      Icon: ShieldAlert,
+    },
+    {
+      id: 'bridge' as const,
+      title: 'Ponte Colorida',
+      subtitle: 'O 1º desenha o tema; os próximos completam sem saber e avaliam com 5 estrelas!',
+      meta: bridgeMuralCount > 0 ? `Mural: ${bridgeMuralCount} ${bridgeMuralCount === 1 ? 'obra' : 'obras'}` : '2+ jogadores',
+      accent: 'from-[#EC4899]/24 via-[#F59E0B]/18 to-[#38BDF8]/24 text-[#FDE047] border-[#FBBF24]/30',
+      wide: true,
+      Icon: Brush,
+    },
+    {
       id: 'parkour' as const,
       title: 'Construtor de Parkour',
-      subtitle: 'Monte mapas com plataformas móveis, gelo, torretas e vento. Jogue no modo Game Boy!',
+      subtitle: 'Torre alta com plataformas móveis, gelo, torretas, vento e Game Boy gigante!',
       meta:
         parkourBestTime !== null
           ? `Recorde: ${parkourBestTime.toFixed(1)}s`
@@ -55,6 +98,33 @@ export function GamesHubView({
       accent: 'from-[#F97316]/25 to-[#9A3412]/12 text-[#FB923C] border-[#F97316]/30',
       wide: true,
       Icon: Hammer,
+    },
+    {
+      id: 'chess' as const,
+      title: 'Xadrez',
+      subtitle: '1x1 ou 2x2 alternado com selos Brilhante !!, Boa ✓ e Erro ?.',
+      meta: chessLastWinner ? `Último: ${chessLastWinner}` : '2 ou 4 jogadores',
+      accent: 'from-[#81B64C]/25 to-[#3F6212]/12 text-[#A3E635] border-[#81B64C]/30',
+      wide: false,
+      Icon: Crown,
+    },
+    {
+      id: 'rps' as const,
+      title: 'Pedra, Papel e Tesoura',
+      subtitle: 'Tela escura de 2s, aviso de jogada pronta e animações.',
+      meta: rpsLastWinner ? `Último: ${rpsLastWinner}` : '2 jogadores',
+      accent: 'from-[#EC4899]/24 to-[#9D174D]/12 text-[#F472B6] border-[#EC4899]/30',
+      wide: false,
+      Icon: Scissors,
+    },
+    {
+      id: 'lava' as const,
+      title: 'Chão de Lava',
+      subtitle: 'Dentro ou fora de casa, tempo livre e Chuva de Lava (20%/min).',
+      meta: 'Sem lista de nomes',
+      accent: 'from-[#EF4444]/26 to-[#7C2D12]/14 text-[#FB923C] border-[#EF4444]/32',
+      wide: false,
+      Icon: Flame,
     },
     {
       id: 'whatisit' as const,
@@ -91,7 +161,7 @@ export function GamesHubView({
       title: 'Correr Atrás de Cores',
       subtitle: 'Juiz pede a cor, dá ponto e exclui as que faltam.',
       meta: colorsTopWinner ? `Vencedor: ${colorsTopWinner}` : '2+ jogadores',
-      accent: 'from-[#EC4899]/22 to-[#9D174D]/10 text-[#F472B6] border-[#EC4899]/25',
+      accent: 'from-[#F43F5E]/20 to-[#9F1239]/10 text-[#FDA4AF] border-[#F43F5E]/25',
       wide: false,
       Icon: Palette,
     },
@@ -178,7 +248,7 @@ export function GamesHubView({
         </div>
       </button>
 
-      {/* Other 7 Mini-Games: Sleek native app rows on mobile, perfectly balanced 2/4-col grid */}
+      {/* Other 11 Mini-Games: balanced 1 / 2 / 4-col grid */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
         {secondaryGames.map(({ id, title, subtitle, meta, accent, wide, Icon }) => (
           <button

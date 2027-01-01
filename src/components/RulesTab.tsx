@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BellRing, Skull, Vote, Sparkles } from 'lucide-react';
 import { ROLE_META } from '../data/defaultMissions';
 import { GameId } from '../types/game';
+import { DragScrollBar } from './DragScrollBar';
 
 export function RulesTab() {
   const [selected, setSelected] = useState<GameId>('murder');
@@ -9,7 +10,13 @@ export function RulesTab() {
 
   const tabs: Array<{ id: GameId; label: string }> = [
     { id: 'murder', label: 'Murder' },
+    { id: 'hideandseek', label: 'Esconde' },
+    { id: 'impostorword', label: 'Palavra' },
     { id: 'parkour', label: 'Parkour' },
+    { id: 'bridge', label: 'Ponte' },
+    { id: 'chess', label: 'Xadrez' },
+    { id: 'rps', label: 'PPT' },
+    { id: 'lava', label: 'Lava' },
     { id: 'whatisit', label: 'O que é?' },
     { id: 'simon', label: 'Sons' },
     { id: 'rpg', label: 'RPG' },
@@ -25,10 +32,14 @@ export function RulesTab() {
           Como jogar
         </h1>
         <p className="mt-1 text-sm text-[#94A3B8]">
-          Regras rápidas de todos os 8 mini-jogos da virada.
+          Regras rápidas de todos os 14 mini-jogos da virada.
         </p>
 
-        <div className="no-scrollbar mt-4 -mx-1 flex gap-1.5 overflow-x-auto rounded-2xl border border-white/8 bg-[#101622] p-1.5">
+        <DragScrollBar
+          ariaLabel="Regras dos jogos"
+          className="mt-4 rounded-2xl border border-white/8 bg-[#101622] p-1.5"
+          innerClassName="flex gap-1.5"
+        >
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -43,7 +54,7 @@ export function RulesTab() {
               {t.label}
             </button>
           ))}
-        </div>
+        </DragScrollBar>
       </section>
 
       {selected === 'murder' && (
@@ -114,6 +125,29 @@ export function RulesTab() {
         </>
       )}
 
+      {selected === 'hideandseek' && (
+        <section className="rounded-3xl border border-white/10 bg-[#131A27] p-6 space-y-4">
+          <h2 className="text-xl font-extrabold text-[#34D399]">Esconde-Esconde</h2>
+          <ul className="space-y-3 text-sm text-[#CBD5E1] leading-relaxed">
+            <li>• Escolha ou sorteie quem vai ser o <strong>Procurador</strong> e defina o tempo para todos se esconderem.</li>
+            <li>• Quando a busca começar, o Procurador toca em <strong>Achei!</strong> toda vez que encontrar alguém e ganha <strong>+10 pontos por pessoa achada</strong>.</li>
+            <li>• Cada pessoa escondida ganha <strong>+2 pontos por minuto completo</strong> que conseguir ficar escondida.</li>
+            <li>• Todos os pontos vão direto para o <strong>Pódio Geral</strong>!</li>
+          </ul>
+        </section>
+      )}
+
+      {selected === 'impostorword' && (
+        <section className="rounded-3xl border border-white/10 bg-[#131A27] p-6 space-y-4">
+          <h2 className="text-xl font-extrabold text-[#C084FC]">Descubra o Impostor</h2>
+          <ul className="space-y-3 text-sm text-[#CBD5E1] leading-relaxed">
+            <li>• Passe o celular em segredo: todo mundo recebe a <strong>mesma palavra</strong>, mas o Impostor recebe uma <strong>palavra diferente e parecida</strong>.</li>
+            <li>• Ninguém é avisado se é o Impostor — ele precisa prestar atenção nas dicas para descobrir e não ser pego!</li>
+            <li>• Na roda, todos falam uma dica e depois usam os dois botões: <strong>Reportar alguém</strong> (para acusar/eliminar) ou <strong>Seguir jogo</strong> (para continuar mais uma rodada).</li>
+          </ul>
+        </section>
+      )}
+
       {selected === 'parkour' && (
         <section className="rounded-3xl border border-white/10 bg-[#131A27] p-6 space-y-4">
           <h2 className="text-xl font-extrabold text-[#FB923C]">Construtor de Parkour</h2>
@@ -122,7 +156,52 @@ export function RulesTab() {
             <li>• Blocos disponíveis: <strong>Bloco</strong>, <strong>Móvel ↔</strong>, <strong>Móvel ↕</strong>, <strong>Espinho</strong>, <strong>Torreta</strong> (girável), <strong>Gelo</strong> (escorregadio), <strong>Vento</strong> (girável — acelera, freia ou levanta) e <strong>Flag (Checkpoint)</strong>.</li>
             <li>• O <strong>detector de possibilidade</strong> simula a física real (pulos, gelo, vento e plataformas móveis) para confirmar se a Flag é alcançável.</li>
             <li>• Se o tempo acabar sem um Checkpoint possível, o mapa é <strong>desconsiderado</strong>.</li>
-            <li>• Depois todos são sorteados para jogar o mapa de <strong>outra pessoa</strong> no controle estilo <strong>Game Boy</strong>: direcional pros lados e botão <strong>A</strong> apenas para pular!</li>
+            <li>• Depois todos são sorteados para jogar a <strong>torre alta</strong> de <strong>outra pessoa</strong> no controle estilo <strong>Game Boy gigante</strong>: direcional pros lados e botão <strong>A</strong> apenas para pular!</li>
+          </ul>
+        </section>
+      )}
+
+      {selected === 'bridge' && (
+        <section className="rounded-3xl border border-white/10 bg-[#131A27] p-6 space-y-4">
+          <h2 className="text-xl font-extrabold text-[#FDE047]">Ponte Colorida</h2>
+          <ul className="space-y-3 text-sm text-[#CBD5E1] leading-relaxed">
+            <li>• Digite o <strong>tempo livre</strong> por pessoa (em segundos ou minutos).</li>
+            <li>• O primeiro jogador recebe um <strong>tema secreto</strong>. Se não souber desenhar, pode tocar em <strong>trocar e excluir</strong> — o app lembra o que ele não sabe!</li>
+            <li>• Os próximos jogadores <strong>não recebem o tema</strong>: apenas completam e melhoram o desenho que a pessoa anterior deixou.</li>
+            <li>• No final, o tema aparece no topo, todos dão uma nota de <strong>1 a 5 estrelas</strong>, e você pode <strong>salvar no mural</strong> ou <strong>baixar o desenho</strong>.</li>
+          </ul>
+        </section>
+      )}
+
+      {selected === 'chess' && (
+        <section className="rounded-3xl border border-white/10 bg-[#131A27] p-6 space-y-4">
+          <h2 className="text-xl font-extrabold text-[#A3E635]">Xadrez (1x1 e 2x2)</h2>
+          <ul className="space-y-3 text-sm text-[#CBD5E1] leading-relaxed">
+            <li>• Escolha entre <strong>1×1 clássico</strong> ou <strong>2×2 em dupla</strong>.</li>
+            <li>• No modo 2×2, os lances seguem a ordem alternada dos times: <strong>Brancas 1 → Pretas 1 → Brancas 2 → Pretas 2</strong>.</li>
+            <li>• Cada jogada recebe um selo automático no tabuleiro: <strong>!! Brilhante</strong>, <strong>! Excelente</strong>, <strong>✓ Boa</strong>, <strong>?! Imprecisão</strong>, <strong>? Erro</strong> ou <strong>?? Erro grave</strong>.</li>
+          </ul>
+        </section>
+      )}
+
+      {selected === 'rps' && (
+        <section className="rounded-3xl border border-white/10 bg-[#131A27] p-6 space-y-4">
+          <h2 className="text-xl font-extrabold text-[#F472B6]">Pedra, Papel e Tesoura</h2>
+          <ul className="space-y-3 text-sm text-[#CBD5E1] leading-relaxed">
+            <li>• Duelo para <strong>2 jogadores</strong> no mesmo celular.</li>
+            <li>• O Jogador 1 escolhe em segredo e a tela <strong>escurece por 2 segundos</strong> avisando que ele já confirmou — ninguém espera à toa!</li>
+            <li>• Depois o Jogador 2 escolhe e a tela mostra uma <strong>animação</strong> de quem venceu (pedra esmaga tesoura, tesoura corta papel, papel cobre pedra).</li>
+          </ul>
+        </section>
+      )}
+
+      {selected === 'lava' && (
+        <section className="rounded-3xl border border-white/10 bg-[#131A27] p-6 space-y-4">
+          <h2 className="text-xl font-extrabold text-[#FB923C]">Chão de Lava</h2>
+          <ul className="space-y-3 text-sm text-[#CBD5E1] leading-relaxed">
+            <li>• Não precisa colocar nomes! Escolha se vão brincar <strong>Dentro de casa</strong> ou <strong>Fora de casa</strong>.</li>
+            <li>• Digite <strong>qualquer tempo</strong> em segundos ou minutos (ou toque em um atalho rápido).</li>
+            <li>• Com a <strong>Chuva de Lava</strong> ativada, a cada 1 minuto há <strong>20% de chance</strong> de tocar um alarme rápido para subir em algo imediatamente!</li>
           </ul>
         </section>
       )}

@@ -9,11 +9,16 @@ import {
   Users,
   MapPin,
   Clock,
+  Sparkles,
+  Minus,
+  Feather,
 } from 'lucide-react';
-import { HERO_IMAGE } from '../data/defaultMissions';
-import { GameConfig, MissionLocation } from '../types/game';
+import { CUSTOM_ROLE_COLORS, HERO_IMAGE } from '../data/defaultMissions';
+import { CustomRole, CustomRoleColor, GameConfig, MissionLocation } from '../types/game';
 import { getMaxImpostors, getRoleDistribution } from '../utils/gameLogic';
 import { playEmergencyAlarm } from '../utils/sound';
+
+const COLOR_KEYS: CustomRoleColor[] = ['sky', 'violet', 'pink', 'cyan', 'lime', 'orange'];
 
 interface SetupViewProps {
   playerNames: string[];
@@ -23,6 +28,11 @@ interface SetupViewProps {
   config: GameConfig;
   onUpdateConfig: (partial: Partial<GameConfig>) => void;
   locations: MissionLocation[];
+  customRoles: CustomRole[];
+  onAddCustomRole: (role: Omit<CustomRole, 'id'>) => void;
+  onToggleCustomRole: (id: string) => void;
+  onUpdateCustomRoleCount: (id: string, count: number) => void;
+  onDeleteCustomRole: (id: string) => void;
   onStartGame: () => void;
   onOpenLocations: () => void;
 }
@@ -35,17 +45,28 @@ export function SetupView({
   config,
   onUpdateConfig,
   locations,
+  customRoles,
+  onAddCustomRole,
+  onToggleCustomRole,
+  onUpdateCustomRoleCount,
+  onDeleteCustomRole,
   onStartGame,
   onOpenLocations,
 }: SetupViewProps) {
   const [nameInput, setNameInput] = useState('');
   const [inputError, setInputError] = useState('');
+  const [roleNameInput, setRoleNameInput] = useState('');
+  const [roleNoteInput, setRoleNoteInput] = useState('');
+  const [roleColor, setRoleColor] = useState<CustomRoleColor>('sky');
+  const [roleHasMissions, setRoleHasMissions] = useState(true);
+  const [roleError, setRoleError] = useState('');
 
   const enabledLocationsCount = locations.filter((l) => l.enabled).length;
   const count = playerNames.length;
   const canStart = count >= 3 && enabledLocationsCount >= 1;
   const maxImpostors = getMaxImpostors(Math.max(3, count));
-  const distribution = getRoleDistribution(Math.max(3, count), config.impostorCount);
+  const distribution = getRoleDistribution(Math.max(3, count), config.impostorCount, customRoles);
+  const hasAngel = customRoles.some((r) => r.name.toLowerCase() === 'anjo');
 
   const handleSubmitName = (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,6 +82,42 @@ export function SetupView({
     setInputError('');
     onAddPlayer(cleaned);
     setNameInput('');
+  };
+
+  const handleAddRoleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = roleNameInput.trim();
+    if (!cleaned) {
+      setRoleError('Digite o nome da função (ex: Anjo).');
+      return;
+    }
+    if (customRoles.some((r) => r.name.toLowerCase() === cleaned.toLowerCase())) {
+      setRoleError('Essa função já foi criada.');
+      return;
+    }
+    setRoleError('');
+    onAddCustomRole({
+      name: cleaned,
+      count: 1,
+      enabled: true,
+      color: roleColor,
+      note: roleNoteInput.trim() || undefined,
+      hasMissions: roleHasMissions,
+    });
+    setRoleNameInput('');
+    setRoleNoteInput('');
+  };
+
+  const handleQuickAddAngel = () => {
+    if (hasAngel) return;
+    setRoleError('');
+    onAddCustomRole({
+      name: 'Anjo',
+      count: 1,
+      enabled: true,
+      color: 'sky',
+      hasMissions: true,
+    });
   };
 
   return (
@@ -212,6 +269,184 @@ export function SetupView({
                   {distribution.innocents === 1 ? 'Inocente' : 'Inocentes'}
                 </p>
               </div>
+            </div>
+
+            {distribution.customSlots.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {distribution.customSlots.map(({ role, assigned }) => {
+                  const palette = CUSTOM_ROLE_COLORS[role.color];
+                  return (
+                    <span
+                      key={role.id}
+                      className={`inline-flex items-center gap-1.5 rounded-xl border ${palette.accentBorder} ${palette.accentBg} px-3 py-1.5 text-xs font-bold ${palette.accentText}`}
+                    >
+                      <span className={`h-2 w-2 rounded-full ${palette.swatch}`} />
+                      {assigned}× {role.name}
+                    </span>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Custom Roles Creator */}
+            <div className="mt-5 space-y-3 border-t border-white/8 pt-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 text-sm font-bold text-[#F4F6FA]">
+                  <Sparkles className="h-4 w-4 text-[#7DD3FC]" />
+                  Funções personalizadas
+                </span>
+                {!hasAngel && (
+                  <button
+                    type="button"
+                    onClick={handleQuickAddAngel}
+                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#38BDF8]/40 bg-[#38BDF8]/12 px-2.5 text-[11px] font-bold text-[#7DD3FC] hover:bg-[#38BDF8]/20 cursor-pointer"
+                  >
+                    <Feather className="h-3.5 w-3.5" />
+                    + Anjo
+                  </button>
+                )}
+              </div>
+
+              {customRoles.length > 0 && (
+                <ul className="space-y-2">
+                  {customRoles.map((cr) => {
+                    const palette = CUSTOM_ROLE_COLORS[cr.color];
+                    const isAngel = cr.name.toLowerCase().includes('anjo');
+                    return (
+                      <li
+                        key={cr.id}
+                        className={`flex items-center justify-between gap-2 rounded-2xl border p-3 transition-colors ${
+                          cr.enabled
+                            ? `${palette.accentBorder} ${palette.accentBg}`
+                            : 'border-white/8 bg-[#0B0F17] opacity-60'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onToggleCustomRole(cr.id)}
+                          className="flex min-w-0 flex-1 items-center gap-2.5 text-left cursor-pointer"
+                        >
+                          <span
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${palette.iconBg}`}
+                          >
+                            {isAngel ? (
+                              <Feather className="h-4 w-4" />
+                            ) : (
+                              <Sparkles className="h-4 w-4" />
+                            )}
+                          </span>
+                          <div className="min-w-0">
+                            <p className={`truncate text-sm font-bold ${cr.enabled ? palette.accentText : 'text-[#94A3B8]'}`}>
+                              {cr.name}
+                            </p>
+                            <p className="truncate text-[10px] text-[#94A3B8]">
+                              {cr.enabled ? 'Ativa' : 'Desativada'} ·{' '}
+                              {cr.hasMissions ? 'Com missões' : 'Sem missões'}
+                            </p>
+                          </div>
+                        </button>
+
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => onUpdateCustomRoleCount(cr.id, Math.max(1, cr.count - 1))}
+                            aria-label={`Diminuir quantidade de ${cr.name}`}
+                            className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0B0F17] text-[#CBD5E1] hover:text-white cursor-pointer"
+                          >
+                            <Minus className="h-3.5 w-3.5" />
+                          </button>
+                          <span className="w-5 text-center font-mono text-xs font-bold text-[#F4F6FA] tabular-nums">
+                            {cr.count}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onUpdateCustomRoleCount(cr.id, Math.min(3, cr.count + 1))}
+                            aria-label={`Aumentar quantidade de ${cr.name}`}
+                            className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0B0F17] text-[#CBD5E1] hover:text-white cursor-pointer"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDeleteCustomRole(cr.id)}
+                            aria-label={`Excluir função ${cr.name}`}
+                            className="ml-1 flex h-8 w-8 items-center justify-center rounded-lg text-[#94A3B8] hover:bg-[#E11D48]/15 hover:text-[#FB7185] cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+
+              <form onSubmit={handleAddRoleSubmit} className="space-y-2.5 rounded-2xl bg-[#0B0F17] p-3">
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={roleNameInput}
+                    onChange={(e) => {
+                      setRoleNameInput(e.target.value);
+                      if (roleError) setRoleError('');
+                    }}
+                    placeholder="Nova função (ex: Anjo)"
+                    maxLength={20}
+                    className="min-h-[44px] flex-1 rounded-xl border border-white/10 bg-[#101622] px-3 text-sm text-[#F4F6FA] placeholder-[#64748B] outline-none focus:border-[#38BDF8]/70"
+                  />
+                  <button
+                    type="submit"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#38BDF8] px-3.5 text-xs font-extrabold text-[#070A11] hover:bg-[#7DD3FC] cursor-pointer shrink-0"
+                  >
+                    <Plus className="h-4 w-4" />
+                    Criar
+                  </button>
+                </div>
+
+                <input
+                  type="text"
+                  value={roleNoteInput}
+                  onChange={(e) => setRoleNoteInput(e.target.value)}
+                  placeholder="Descrição opcional (deixe vazio se o grupo já souber)"
+                  maxLength={90}
+                  className="min-h-[40px] w-full rounded-xl border border-white/8 bg-[#101622] px-3 text-xs text-[#F4F6FA] placeholder-[#64748B] outline-none focus:border-[#38BDF8]/60"
+                />
+
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  <div className="flex items-center gap-1.5">
+                    {COLOR_KEYS.map((ck) => {
+                      const active = roleColor === ck;
+                      return (
+                        <button
+                          key={ck}
+                          type="button"
+                          onClick={() => setRoleColor(ck)}
+                          aria-label={`Cor ${CUSTOM_ROLE_COLORS[ck].label}`}
+                          className={`h-6 w-6 rounded-full ${CUSTOM_ROLE_COLORS[ck].swatch} transition-transform cursor-pointer ${
+                            active ? 'scale-110 ring-2 ring-white ring-offset-2 ring-offset-[#0B0F17]' : 'opacity-60 hover:opacity-100'
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setRoleHasMissions((v) => !v)}
+                    className={`min-h-[32px] rounded-lg px-2.5 text-[11px] font-semibold cursor-pointer ${
+                      roleHasMissions
+                        ? 'bg-[#10B981]/15 text-[#34D399]'
+                        : 'bg-white/6 text-[#94A3B8]'
+                    }`}
+                  >
+                    {roleHasMissions ? 'Com missões' : 'Sem missões'}
+                  </button>
+                </div>
+
+                {roleError && (
+                  <p className="text-[11px] font-medium text-[#FB7185]">{roleError}</p>
+                )}
+              </form>
             </div>
 
             <div className="mt-5 space-y-4 border-t border-white/8 pt-5">

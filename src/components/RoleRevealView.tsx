@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Eye, ArrowRight, ShieldAlert, MapPin, Check, Skull } from 'lucide-react';
-import { ROLE_META } from '../data/defaultMissions';
+import { getRoleDisplay } from '../data/defaultMissions';
 import { Player } from '../types/game';
 import { playRevealSound } from '../utils/sound';
+import { CustomRoleEmblem } from './RoleBadge';
 
 interface RoleRevealViewProps {
   players: Player[];
@@ -22,8 +23,9 @@ export function RoleRevealView({
 
   const player = players[currentIndex];
   const isLast = currentIndex === players.length - 1;
-  const roleMeta = ROLE_META[player.role];
+  const roleMeta = getRoleDisplay(player);
   const isImpostor = player.role === 'impostor';
+  const hasMissions = !isImpostor && player.missions.length > 0;
 
   const handleReveal = () => {
     playRevealSound(soundEnabled);
@@ -94,22 +96,27 @@ export function RoleRevealView({
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 top-0 h-36 opacity-30"
               style={{
-                background:
-                  player.role === 'impostor'
-                    ? 'radial-gradient(circle at 50% 0%, #E11D48, transparent 70%)'
-                    : player.role === 'sheriff'
-                      ? 'radial-gradient(circle at 50% 0%, #F59E0B, transparent 70%)'
-                      : 'radial-gradient(circle at 50% 0%, #10B981, transparent 70%)',
+                background: `radial-gradient(circle at 50% 0%, ${roleMeta.radialHex}, transparent 70%)`,
               }}
             />
 
-            <div className="relative mx-auto h-28 w-28 overflow-hidden rounded-2xl border border-white/15 bg-[#070A11] shadow-xl">
-              <img
-                src={roleMeta.image}
-                alt={`Emblema de ${roleMeta.label}`}
-                referrerPolicy="no-referrer"
-                className="h-full w-full object-cover"
-              />
+            <div className="relative mx-auto flex justify-center">
+              {roleMeta.isCustom || !roleMeta.image ? (
+                <CustomRoleEmblem
+                  name={roleMeta.label}
+                  color={player.customRoleColor}
+                  size="lg"
+                />
+              ) : (
+                <div className="h-28 w-28 overflow-hidden rounded-2xl border border-white/15 bg-[#070A11] shadow-xl">
+                  <img
+                    src={roleMeta.image}
+                    alt={`Emblema de ${roleMeta.label}`}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              )}
             </div>
 
             <p className="relative mt-3.5 text-xs font-medium text-[#94A3B8]">
@@ -133,7 +140,7 @@ export function RoleRevealView({
                 Você não tem missões, você é o impostor.
               </p>
             </div>
-          ) : (
+          ) : hasMissions ? (
             <div className="game-card rounded-[22px] p-4">
               <div className="flex items-center gap-2 text-xs font-bold text-[#FBBF24]">
                 <MapPin className="h-4 w-4 shrink-0" />
@@ -152,6 +159,12 @@ export function RoleRevealView({
                   </li>
                 ))}
               </ul>
+            </div>
+          ) : (
+            <div className={`rounded-[22px] border ${roleMeta.accentBorder} ${roleMeta.accentBg} p-4 text-center`}>
+              <p className={`text-sm font-bold ${roleMeta.accentText}`}>
+                Função sem missões nesta partida.
+              </p>
             </div>
           )}
 
